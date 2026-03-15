@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的心事</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #000000;
+            color: white;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            touch-action: manipulation;
+            transition: background 0.5s ease;
+        }
+
+        body.fireworks-bg {
+            background: linear-gradient(to bottom, #000428, #004e92);
+        }
+
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        #fireworksCanvas.show {
+            opacity: 1;
+        }
+
+        /* 文字显示区域 */
+        .text-display {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #000000;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .text-display.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .text-content {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            text-align: center;
+            max-width: 800px;
+            color: white;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .text-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 主按钮样式 */
+        .main-btn {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            color: white;
+            font-size: 1.3rem;
+            padding: 15px 40px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 1;
+            pointer-events: auto;
+            text-align: center;
+        }
+
+        .main-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .main-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 音乐按钮 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .music-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* YJ显示区域 */
+        .yj-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12rem;
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 50px rgba(255, 255, 255, 0.8);
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            pointer-events: none;
+            letter-spacing: 30px;
+            text-align: center;
+        }
+
+        .yj-display.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .text-content {
+                font-size: 1.2rem;
+                line-height: 1.6;
+                padding: 0 15px;
+            }
+
+            .yj-display {
+                font-size: 8rem;
+                letter-spacing: 20px;
+            }
+
+            .main-btn {
+                padding: 12px 30px;
+                font-size: 1.2rem;
+                bottom: 40px;
+                width: 80%;
+            }
+
+            .music-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .text-content {
+                font-size: 1.1rem;
+                line-height: 1.5;
+                padding: 0 10px;
+            }
+
+            .yj-display {
+                font-size: 6rem;
+                letter-spacing: 15px;
+            }
+
+            .main-btn {
+                padding: 10px 25px;
+                font-size: 1.1rem;
+                bottom: 30px;
+                width: 85%;
+            }
+        }
+
+        /* 加载界面 */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: #48dbfb;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<!-- 加载界面 -->
+<div class="loading" id="loading">
+    <div class="spinner"></div>
+    <h2>加载中...</h2>
+</div>
+
+<!-- 文字显示区域 -->
+<div class="text-display" id="textDisplay">
+    <div class="text-content" id="textContent"></div>
+</div>
+
+<!-- 画布 -->
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- YJ显示区域 -->
+<div class="yj-display" id="yjDisplay">YJ</div>
+
+<!-- 查看心事按钮 -->
+<button class="main-btn" id="viewHeartBtn">
+    <i class="fas fa-heart"></i> 查看心事
+</button>
+
+<!-- 请原谅按钮 -->
+<button class="main-btn hidden" id="forgiveBtn">
+    <i class="fas fa-star"></i> 请原谅（有惊喜哦）
+</button>
+
+<!-- 音乐控制 -->
+<div class="music-control">
+    <div class="music-btn" id="musicBtn">
+        <i class="fas fa-volume-up"></i>
+    </div>
+</div>
+
+<!-- 背景音乐 -->
+<audio id="backgroundMusic" loop preload="auto">
+    <source src="周杰伦%20-%20手写的从前.FLAC" type="audio/flac">
+    <source src="周杰伦 - 手写的从前.flac" type="audio/flac">
+    您的浏览器不支持FLAC音频格式，请确保FLAC音乐文件与本HTML文件在同一目录。
+</audio>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 获取元素
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        const yjDisplay = document.getElementById('yjDisplay');
+        const viewHeartBtn = document.getElementById('viewHeartBtn');
+        const forgiveBtn = document.getElementById('forgiveBtn');
+        const musicBtn = document.getElementById('musicBtn');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const loading = document.getElementById('loading');
+        const textDisplay = document.getElementById('textDisplay');
+        const textContent = document.getElementById('textContent');
+        const body = document.body;
+
+        // 四段文字内容
+        const texts = [
+            "对不起啊姐，昨天有点失态了",
+            "我发现我还是没做好这样的心理准备，我知道姐在和我说话的时候肯定不只是和我说话，但是当问了这个问题之后心里还是会有点在意",
+            "可能是我上一个对象吧就是我俩分手前一天我俩在酒吧，她直接当我面和别的男的聊天，所以我对这种事就是比较在意",
+            "不过我想明白了姐，我纯是多想了，这是你的自由，我不想己所不欲 勿施于人，总之就是希望能和姐做个好朋友"
+        ];
+
+        // 设置Canvas尺寸
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 烟花和粒子数组
+        let fireworks = [];
+        let particles = [];
+        let animationId = null;
+        let isRunning = false;
+        let isMusicLoaded = false;
+        let currentStage = 0; // 0:准备, 1:白色烟花, 2:彩色烟花, 3:所有烟花+YJ
+        let stageInterval = null;
+        let stageTimer = null;
+        let remainingTime = 25; // 总表演时间减少为25秒
+
+        // 白黄色系颜色数组
+        const whiteYellowColors = [
+            '#FFFFFF', '#FFFFF0', '#FFFFE0', '#FFFFCC',
+            '#FFFACD', '#FFF8DC', '#FFFAF0', '#FFE4B5',
+            '#FFD700', '#FFEC8B', '#FFD39B', '#FFE7BA',
+            '#FFEFD5', '#FFEBCD', '#FFDEAD', '#F5DEB3'
+        ];
+
+        // 多彩颜色数组
+        const colorfulColors = [
+            '#FF6B6B', '#FECA57', '#48DBFB', '#FF9FF3',
+            '#1DD1A1', '#FF9F43', '#54A0FF', '#5F27CD',
+            '#00D2D3', '#FF6B81', '#00CEC9', '#A29BFE',
+            '#FD79A8', '#FFEAA7', '#81ECEC', '#FAB1A0'
+        ];
+
+        // 随机数生成函数
+        function random(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // 粒子类 - 减少粒子数量
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: random(-6, 6), // 减小速度范围
+                    y: random(-12, -18) // 减小速度范围
+                };
+                this.gravity = 0.2; // 减小重力
+                this.alpha = 1;
+                this.decay = random(0.008, 0.02); // 减小衰减速度
+                this.size = random(2, 4); // 减小粒子大小
+                this.flicker = random(0, 0.03);
+                this.trail = [];
+                this.trailLength = 4; // 减小拖尾长度
+                this.isWhite = color.includes('FF') || color.includes('ff') || color.includes('FFF');
+            }
+
+            update() {
+                this.trail.push({x: this.x, y: this.y});
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+                this.size -= this.flicker;
+
+                return this.alpha > 0 && this.size > 0;
+            }
+
+            draw() {
+                ctx.save();
+
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = this.isWhite ? 'rgba(255, 255, 220, 0.5)' : this.color;
+                    ctx.lineWidth = this.size * 0.5; // 减小轨迹宽度
+                    ctx.globalAlpha = this.alpha * 0.3; // 减小轨迹透明度
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+
+                    for (let i = 1; i < this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (this.isWhite) {
+                    ctx.globalAlpha = this.alpha * 0.2; // 减小白色光晕透明度
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2); // 减小光晕大小
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        // 烟花基类 - 减少粒子数量
+        class Firework {
+            constructor(x, y, targetX, targetY, color, isWhite = false) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color;
+                this.isWhite = isWhite;
+                this.velocity = {
+                    x: 0,
+                    y: 0
+                };
+                this.speed = random(10, 15); // 减小速度范围
+                this.angle = Math.atan2(targetY - y, targetX - x);
+                this.velocity.x = Math.cos(this.angle) * this.speed;
+                this.velocity.y = Math.sin(this.angle) * this.speed;
+                this.trail = [];
+                this.trailLength = 8; // 减小拖尾长度
+                this.exploded = false;
+                this.particles = [];
+                this.particleCount = random(80, 120); // 大幅减少粒子数量
+            }
+
+            update() {
+                this.trail.push({x: this.x, y: this.y});
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                const distanceToTarget = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+
+                if (distanceToTarget < 15 && !this.exploded) {
+                    this.explode();
+                    return false;
+                }
+
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+
+                return true;
+            }
+
+            explode() {
+                this.exploded = true;
+
+                for (let i = 0; i < this.particleCount; i++) {
+                    const particle = new Particle(this.x, this.y, this.color);
+                    this.particles.push(particle);
+                }
+            }
+
+            draw() {
+                // 绘制轨迹
+                ctx.strokeStyle = this.isWhite ? 'rgba(255, 255, 220, 0.7)' : this.color;
+                ctx.lineWidth = this.isWhite ? 2 : 1.5; // 减小轨迹宽度
+                ctx.globalAlpha = this.isWhite ? 0.7 : 0.6; // 减小轨迹透明度
+                ctx.beginPath();
+                ctx.moveTo(this.trail[0]?.x || this.x, this.trail[0]?.y || this.y);
+
+                for (let i = 1; i < this.trail.length; i++) {
+                    ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                }
+                ctx.stroke();
+
+                // 绘制烟花主体
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 1;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.isWhite ? 3.5 : 3, 0, Math.PI * 2); // 减小烟花主体大小
+                ctx.fill();
+
+                // 绘制光晕
+                ctx.globalAlpha = this.isWhite ? 0.4 : 0.3; // 减小光晕透明度
+                ctx.fillStyle = this.isWhite ? 'rgba(255, 255, 220, 0.5)' : this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.isWhite ? 6 : 5, 0, Math.PI * 2); // 减小光晕大小
+                ctx.fill();
+
+                ctx.globalAlpha = 1;
+
+                // 绘制爆炸粒子
+                for (let i = 0; i < this.particles.length; i++) {
+                    const particle = this.particles[i];
+                    if (particle.update()) {
+                        particle.draw();
+                    } else {
+                        this.particles.splice(i, 1);
+                        i--;
+                    }
+                }
+            }
+
+            isDone() {
+                return this.exploded && this.particles.length === 0;
+            }
+        }
+
+        // 创建白色烟花
+        function createWhiteFirework() {
+            const startX = random(100, canvas.width - 100); // 增加边缘距离
+            const startY = canvas.height + 20;
+            const targetX = random(150, canvas.width - 150); // 增加边缘距离
+            const targetY = random(100, canvas.height / 3.5); // 提高爆炸高度
+            const color = whiteYellowColors[Math.floor(random(0, whiteYellowColors.length))];
+
+            return new Firework(startX, startY, targetX, targetY, color, true);
+        }
+
+        // 创建彩色烟花
+        function createColorfulFirework() {
+            const startX = random(100, canvas.width - 100); // 增加边缘距离
+            const startY = canvas.height + 20;
+            const targetX = random(150, canvas.width - 150); // 增加边缘距离
+            const targetY = random(100, canvas.height / 3.5); // 提高爆炸高度
+            const color = colorfulColors[Math.floor(random(0, colorfulColors.length))];
+
+            return new Firework(startX, startY, targetX, targetY, color, false);
+        }
+
+        // 创建随机烟花
+        function createRandomFirework() {
+            const isWhite = Math.random() > 0.5;
+            return isWhite ? createWhiteFirework() : createColorfulFirework();
+        }
+
+        // 创建垂直上升的烟花
+        function createVerticalFirework(x, color = null) {
+            const startX = x;
+            const startY = canvas.height + 20;
+            const targetX = x; // 垂直上升，x坐标不变
+            const targetY = random(50, canvas.height / 4); // 更高处爆炸
+            const selectedColor = color || colorfulColors[Math.floor(random(0, colorfulColors.length))];
+
+            const firework = new Firework(startX, startY, targetX, targetY, selectedColor, false);
+            firework.speed = random(12, 16); // 垂直上升速度稍快
+            firework.velocity.x = Math.cos(firework.angle) * firework.speed;
+            firework.velocity.y = Math.sin(firework.angle) * firework.speed;
+
+            return firework;
+        }
+
+        // 创建垂直上升的YJ文字烟花
+        function createVerticalYJFireworks() {
+            const centerX = canvas.width / 2;
+            const startY = canvas.height;
+
+            // Y字母的点 - 垂直上升
+            const yPoints = [];
+            for (let i = 0; i < 10; i++) { // 减少Y字母点数
+                const t = i / 10;
+                yPoints.push({
+                    x: centerX - 50,
+                    y: canvas.height * (1 - t * 0.7) // 从底部垂直上升到高度30%处
+                });
+            }
+
+            // J字母的点 - 垂直上升
+            const jPoints = [];
+            for (let i = 0; i < 8; i++) { // 减少J字母点数
+                const t = i / 8;
+                jPoints.push({
+                    x: centerX + 50,
+                    y: canvas.height * (1 - t * 0.7) // 从底部垂直上升到高度30%处
+                });
+            }
+
+            // 为Y的每个点创建烟花（从底部垂直上升）
+            for (let i = 0; i < yPoints.length; i++) {
+                const point = yPoints[i];
+                setTimeout(() => {
+                    const firework = new Firework(
+                        centerX - 50,
+                        canvas.height,
+                        point.x,
+                        point.y,
+                        '#48DBFB',
+                        false
+                    );
+                    fireworks.push(firework);
+                }, i * 150); // 增加发射间隔
+            }
+
+            // 为J的每个点创建烟花（从底部垂直上升）
+            for (let i = 0; i < jPoints.length; i++) {
+                const point = jPoints[i];
+                setTimeout(() => {
+                    const firework = new Firework(
+                        centerX + 50,
+                        canvas.height,
+                        point.x,
+                        point.y,
+                        '#FF9FF3',
+                        false
+                    );
+                    fireworks.push(firework);
+                }, (yPoints.length + i) * 150); // 增加发射间隔
+            }
+
+            // 所有点都发射后显示YJ文字
+            setTimeout(() => {
+                yjDisplay.classList.add('show');
+            }, (yPoints.length + jPoints.length) * 150 + 1500); // 增加等待时间
+        }
+
+        // 创建所有烟花垂直上升效果
+        function createAllVerticalFireworks() {
+            // 创建多个垂直上升的烟花，分布在屏幕宽度上
+            const verticalFireworkCount = 12; // 垂直上升烟花数量
+            const spacing = canvas.width / (verticalFireworkCount + 1);
+
+            // 创建彩虹色系
+            const rainbowColors = [
+                '#FF6B6B', // 红色
+                '#FF9F43', // 橙色
+                '#FECA57', // 黄色
+                '#1DD1A1', // 绿色
+                '#48DBFB', // 青色
+                '#54A0FF', // 蓝色
+                '#5F27CD', // 紫色
+                '#FF9FF3', // 粉色
+                '#00CEC9', // 青绿色
+                '#A29BFE', // 浅紫色
+                '#FD79A8', // 粉红色
+                '#FFEAA7'  // 浅黄色
+            ];
+
+            for (let i = 1; i <= verticalFireworkCount; i++) {
+                const x = i * spacing;
+                const color = rainbowColors[(i-1) % rainbowColors.length];
+
+                setTimeout(() => {
+                    // 每个垂直烟花稍有不同的发射时间
+                    const firework = createVerticalFirework(x, color);
+                    firework.particleCount = random(100, 140); // 垂直烟花粒子稍多
+                    fireworks.push(firework);
+
+                    // 每个烟花发射后，再发射1-2个跟随烟花
+                    if (Math.random() > 0.6) {
+                        setTimeout(() => {
+                            const followFirework = createVerticalFirework(
+                                x + random(-30, 30),
+                                color
+                            );
+                            fireworks.push(followFirework);
+                        }, random(100, 300));
+                    }
+                }, i * 200); // 增加发射间隔，使效果更分散
+            }
+        }
+
+        // 动画循环 - 增加清空画布的透明度，使烟花痕迹更长
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 4, 40, 0.15)'; // 增加透明度，减少拖尾效果
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawStars();
+
+            for (let i = 0; i < fireworks.length; i++) {
+                const firework = fireworks[i];
+
+                if (!firework.update()) {
+                    firework.draw();
+                } else if (!firework.isDone()) {
+                    firework.draw();
+                } else {
+                    fireworks.splice(i, 1);
+                    i--;
+                }
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // 绘制星空 - 减少星星数量
+        let stars = [];
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 80; i++) { // 减少星星数量
+                stars.push({
+                    x: random(0, canvas.width),
+                    y: random(0, canvas.height),
+                    size: random(0.5, 1.5),
+                    brightness: random(0.2, 0.7), // 减小亮度
+                    twinkleSpeed: random(0.005, 0.015), // 减小闪烁速度
+                    twinkleOffset: random(0, Math.PI * 2)
+                });
+            }
+        }
+
+        function drawStars() {
+            const time = Date.now() * 0.001;
+
+            for (let i = 0; i < stars.length; i++) {
+                const star = stars[i];
+                const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset) * 0.5 + 0.5;
+                ctx.globalAlpha = star.brightness * (0.7 + 0.3 * twinkle);
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // 显示文字序列
+        function showTextSequence() {
+            return new Promise((resolve) => {
+                let currentTextIndex = 0;
+
+                function showNextText() {
+                    if (currentTextIndex >= texts.length) {
+                        // 所有文字显示完毕
+                        textContent.classList.remove('show');
+                        setTimeout(() => {
+                            textDisplay.classList.add('hidden');
+                            resolve();
+                        }, 1000);
+                        return;
+                    }
+
+                    // 更新文字内容
+                    textContent.textContent = texts[currentTextIndex];
+                    textContent.classList.remove('show');
+
+                    // 短暂延迟后显示新文字
+                    setTimeout(() => {
+                        textContent.classList.add('show');
+
+                        // 5秒后显示下一段文字
+                        setTimeout(() => {
+                            currentTextIndex++;
+                            showNextText();
+                        }, 5000);
+                    }, 100);
+                }
+
+                // 开始显示第一段文字
+                showNextText();
+            });
+        }
+
+        // 开始烟花表演
+        function startFireworksShow() {
+            isRunning = true;
+            yjDisplay.classList.remove('show');
+            remainingTime = 25; // 减少总表演时间
+            currentStage = 0;
+
+            fireworks = [];
+
+            if (!animationId) {
+                animate();
+            }
+
+            // 显示画布并改变背景
+            canvas.classList.add('show');
+            body.classList.add('fireworks-bg');
+
+            // 隐藏请原谅按钮
+            forgiveBtn.classList.add('hidden');
+
+            // 开始第一阶段：白色烟花齐放 (8秒)
+            startStage1();
+
+            setTimeout(() => {
+                if (!isRunning) return;
+                startStage2();
+            }, 8000); // 减少第一阶段时间
+
+            setTimeout(() => {
+                if (!isRunning) return;
+                startStage3();
+            }, 16000); // 减少第二阶段时间
+
+            stageTimer = setInterval(() => {
+                remainingTime--;
+
+                if (remainingTime <= 0) {
+                    clearInterval(stageTimer);
+
+                    // 烟花表演结束，等待3秒后重置界面
+                    setTimeout(() => {
+                        isRunning = false;
+                        canvas.classList.remove('show');
+                        body.classList.remove('fireworks-bg');
+                        yjDisplay.classList.remove('show');
+
+                        // 清理烟花
+                        fireworks = [];
+
+                        // 显示查看心事按钮，可以重新开始
+                        viewHeartBtn.classList.remove('hidden');
+                    }, 3000);
+                }
+            }, 1000);
+        }
+
+        // 第一阶段：白色烟花齐放 (8秒) - 减少密度
+        function startStage1() {
+            currentStage = 1;
+
+            if (stageInterval) clearInterval(stageInterval);
+
+            // 初始发射较少白色烟花
+            for (let i = 0; i < 6; i++) { // 减少初始数量
+                setTimeout(() => {
+                    fireworks.push(createWhiteFirework());
+                }, i * 200); // 增加发射间隔
+            }
+
+            // 减少发射频率和数量
+            stageInterval = setInterval(() => {
+                if (!isRunning || currentStage !== 1) {
+                    clearInterval(stageInterval);
+                    return;
+                }
+
+                // 每0.4秒发射1-2个白色烟花
+                const count = Math.random() > 0.5 ? 2 : 1;
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        fireworks.push(createWhiteFirework());
+                    }, i * 100);
+                }
+            }, 400); // 增加发射间隔
+        }
+
+        // 第二阶段：彩色烟花齐放 (8秒) - 减少密度
+        function startStage2() {
+            currentStage = 2;
+
+            if (stageInterval) clearInterval(stageInterval);
+
+            // 初始发射较少彩色烟花
+            for (let i = 0; i < 6; i++) { // 减少初始数量
+                setTimeout(() => {
+                    fireworks.push(createColorfulFirework());
+                }, i * 200); // 增加发射间隔
+            }
+
+            // 减少发射频率和数量
+            stageInterval = setInterval(() => {
+                if (!isRunning || currentStage !== 2) {
+                    clearInterval(stageInterval);
+                    return;
+                }
+
+                // 每0.4秒发射1-2个彩色烟花
+                const count = Math.random() > 0.5 ? 2 : 1;
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        fireworks.push(createColorfulFirework());
+                    }, i * 100);
+                }
+            }, 400); // 增加发射间隔
+        }
+
+        // 第三阶段：所有烟花齐放加垂直YJ显示 (9秒) - 减少密度
+        function startStage3() {
+            currentStage = 3;
+
+            if (stageInterval) clearInterval(stageInterval);
+
+            // 初始发射较少混合烟花
+            for (let i = 0; i < 10; i++) { // 减少初始数量
+                setTimeout(() => {
+                    fireworks.push(createRandomFirework());
+                }, i * 150); // 增加发射间隔
+            }
+
+            // 减少发射频率和数量
+            stageInterval = setInterval(() => {
+                if (!isRunning || currentStage !== 3) {
+                    clearInterval(stageInterval);
+                    return;
+                }
+
+                // 每0.3秒发射1-3个混合烟花
+                const count = Math.floor(random(1, 3));
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        fireworks.push(createRandomFirework());
+                    }, i * 80);
+                }
+            }, 300); // 增加发射间隔
+
+            setTimeout(() => {
+                if (!isRunning) return;
+
+                // 最后一次中等密度齐放
+                for (let i = 0; i < 15; i++) { // 减少数量
+                    setTimeout(() => {
+                        fireworks.push(createRandomFirework());
+                    }, i * 100); // 增加间隔
+                }
+
+                // 2秒后开始垂直上升烟花效果
+                setTimeout(() => {
+                    // 创建所有烟花垂直上升效果
+                    createAllVerticalFireworks();
+
+                    // 垂直上升烟花效果结束后，开始垂直YJ文字烟花
+                    setTimeout(() => {
+                        createVerticalYJFireworks();
+                    }, 3000); // 垂直烟花效果持续3秒
+                }, 2000);
+
+                clearInterval(stageInterval);
+            }, 6000); // 减少等待时间
+        }
+
+        // 检查音乐文件
+        function checkMusicFile() {
+            const flacFiles = [
+                '周杰伦%20-%20手写的从前.FLAC',
+                '周杰伦 - 手写的从前.flac',
+                '周杰伦 - 手写的从前.FLAC'
+            ];
+
+            let checkedFiles = 0;
+
+            for (let i = 0; i < flacFiles.length; i++) {
+                fetch(flacFiles[i])
+                    .then(response => {
+                        checkedFiles++;
+                        if (response.ok) {
+                            isMusicLoaded = true;
+                            backgroundMusic.innerHTML = `<source src="${flacFiles[i]}" type="audio/flac">`;
+                            backgroundMusic.load();
+                        }
+                    })
+                    .catch(error => {
+                        checkedFiles++;
+                        console.log('无法访问FLAC文件:', flacFiles[i], error);
+                    });
+            }
+        }
+
+        // 初始化音乐
+        function initMusic() {
+            checkMusicFile();
+        }
+
+        // 事件监听
+        viewHeartBtn.addEventListener('click', async function() {
+            // 隐藏查看心事按钮
+            viewHeartBtn.classList.add('hidden');
+
+            // 开始播放音乐
+            backgroundMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }).catch(err => {
+                console.log('音乐播放失败:', err);
+            });
+
+            // 显示文字序列
+            await showTextSequence();
+
+            // 文字显示完后显示请原谅按钮
+            forgiveBtn.classList.remove('hidden');
+        });
+
+        // 请原谅按钮点击事件
+        forgiveBtn.addEventListener('click', function() {
+            // 开始烟花表演
+            startFireworksShow();
+        });
+
+        // 音乐控制
+        let isMusicPlaying = false;
+        musicBtn.addEventListener('click', function() {
+            if (isMusicPlaying) {
+                backgroundMusic.pause();
+                musicBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else {
+                backgroundMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                }).catch(err => {
+                    console.log('音乐播放失败:', err);
+                });
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        // 初始化
+        initStars();
+        initMusic();
+
+        // 隐藏加载界面
+        setTimeout(() => {
+            loading.classList.add('hidden');
+        }, 1500);
+    });
+</script>
+</body>
+</html>
